@@ -34,25 +34,33 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 
 1. On the **Autonomous AI Database** page, select **Create Autonomous AI Database**. Confirm the **Compartment** for the new database.
 
-2. Under **Basic information**, enter a **Display name**, such as `Trusted Data APIs Workshop`. Enter a unique **Database name**, such as `TrustedDataAPIs`, using only letters and numbers.
+    ![Create Autonomous AI Database button on the database list](images/open-atp-create.jpg)
 
-    ![Creation form showing where to enter the display name and database name](images/enter-database-names.jpg)
+2. Enter a **Display name**, such as `Trusted-Data-APIs-Workshop`. Enter a unique **Database name**, such as `TrustedDataAPIs`. Start the database name with a letter and use only letters and numbers.
+
+    ![ATP creation form showing Trusted-Data-APIs-Workshop as the display name and TrustedDataAPIs as the database name](images/enter-atp-database-names.jpg)
 
 3. Under **Workload type**, select **Transaction Processing**.
 
+    ![Transaction Processing selected under Workload type](images/select-atp-workload.jpg)
+
 4. Under **Database configuration**, select **Always Free** if available. An Always Free instance is sufficient for the workshop. In **Choose database version**, select **26ai**.
 
-    ![Database configuration showing the Always Free toggle and 26ai as the database version](images/select-database-version.jpg)
+    ![ATP configuration with Always Free on and 26ai selected](images/configure-atp-26ai.jpg)
 
     For a paid database, keep **Always Free** off and select **26ai**. Review the compute, storage, and estimated cost before creating the instance.
 
 5. Under **Administrator credentials creation**, set and confirm the password for `ADMIN`. Save it securely. You will use this database password when signing in to Database Actions as `ADMIN`.
 
-    ![Administrator credentials form showing the ADMIN username and the two password fields](images/set-admin-credentials.jpg)
+    ![Administrator credentials form showing the ADMIN username and two empty password fields](images/set-atp-admin-credentials.jpg)
 
-6. Under **Choose network access**, select **Secure access from everywhere** if your tenancy permits public access. The workshop uses Database Actions and requires no custom access control list (ACL). If your tenancy requires restricted access, choose an approved network option. Check that your browser can reach Database Actions from that network.
+6. Under **Network access**, select **Secure access from everywhere** if your tenancy permits public access. The workshop uses Database Actions and requires no custom access control list (ACL). If your tenancy requires restricted access, choose an approved network option. Check that your browser can reach Database Actions from that network.
 
-7. Review your selections and select **Create Autonomous AI Database**. Wait for the lifecycle state to change from **Provisioning** to **Available**, then keep the database details page open.
+    ![Secure access from everywhere selected under Network access](images/choose-atp-network.jpg)
+
+7. Review your selections and select **Create**. Wait for the lifecycle state to reach **Available**, then keep the database details page open.
+
+    ![Create button at the bottom of the ATP creation form](images/submit-atp-create.jpg)
 
     For setup choices, see [Provision an Autonomous AI Database Instance](https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/autonomous-provision.html).
 
