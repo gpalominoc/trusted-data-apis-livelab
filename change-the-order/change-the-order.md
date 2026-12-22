@@ -127,6 +127,7 @@ Estimated Time: 25 minutes
 
     ```sql
     <copy>
+    -- Creating a notification directive requires ENABLE_GOLDENGATE_REPLICATION = TRUE.
     CREATE DIRECTIVE purchase_order_changes
     FOR purchase_order_dv
     NOTIFY ON UPDATE
@@ -135,6 +136,8 @@ Estimated Time: 25 minutes
     RETENTION 1 DAYS;
     </copy>
     ```
+
+    For the database setting, privilege, and storage requirements, see [Oracle’s guide to creating notification directives](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/creating-notification-directives.html).
 
 ## Task 5: Make the changes Acme asks for
 

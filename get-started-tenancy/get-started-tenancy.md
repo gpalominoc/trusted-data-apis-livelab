@@ -15,7 +15,6 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 
 - Access to an OCI tenancy and a compartment where you can use or create an Autonomous AI Database.
 - A web browser and a database account that can use Database Actions and create tables, views, and directives. If you provision a database for the workshop, use the `ADMIN` account from database creation.
-- A database with `ENABLE_GOLDENGATE_REPLICATION` set to `TRUE`. Lab 2 uses native notification directives. The account needs the `CREATE NOTIFICATION DIRECTIVE` privilege and enough tablespace quota for the notification objects.
 
 ## Task 1: Open or create your Autonomous AI Database
 
@@ -27,7 +26,7 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 
 3. To create a database, select **Create Autonomous AI Database**. Enter a display name and database name. Choose **Transaction Processing** for the workload and **26ai** for the database version.
 
-    If you plan to use **Always Free**, confirm that the instance meets the notification prerequisites above. If you use a paid instance, review the cost and limits for your tenancy before creating it.
+    To create an **Always Free** database, select that option in your tenancy’s home region. If you use a paid instance, review the cost and limits before creating it.
 
     ![Database configuration showing the Always Free toggle and 26ai as the database version](images/select-database-version.jpg)
 
@@ -69,7 +68,6 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 
 - [Open Database Actions](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/connect-database-actions.html)
 - [Use the SQL worksheet](https://docs.oracle.com/en/database/oracle/sql-developer-web/sdwad/sql-page.html)
-- [Notification directive prerequisites](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/creating-notification-directives.html)
 
 ## Acknowledgements
 

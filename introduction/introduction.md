@@ -33,7 +33,6 @@ Estimated Workshop Time: 60 minutes for the three labs, plus 15 minutes for tena
 - Access to an Oracle Cloud Infrastructure (OCI) compartment where you can use or create an Autonomous AI Database.
 - A nonproduction Autonomous AI Database running Oracle AI Database 26ai.
 - A browser and a database account with access to Database Actions. The account needs privileges and tablespace quota for the workshop objects.
-- Support for validation and notification directives. Lab 2 needs `ENABLE_GOLDENGATE_REPLICATION` set to `TRUE` for notifications.
 - A basic understanding of SQL and JSON.
 
 Begin with **Get Started in Your OCI Tenancy**.
