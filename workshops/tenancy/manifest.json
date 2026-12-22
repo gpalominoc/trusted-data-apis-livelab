@@ -1,0 +1,41 @@
+{
+    "workshoptitle": "Trusted Data APIs with JSON Relational Duality Views",
+    "help": "livelabs-help-db_us@oracle.com",
+    "tutorials": [
+        {
+            "title": "Introduction",
+            "description": "",
+            "type": "livelabs",
+            "filename": "../../introduction/introduction.md"
+        },
+        {
+            "title": "Get Started in Your OCI Tenancy",
+            "description": "Open a 26ai database and start the Database Actions SQL worksheet.",
+            "type": "livelabs",
+            "filename": "../../get-started-tenancy/get-started-tenancy.md"
+        },
+        {
+            "title": "Lab 1: Where is my order going?",
+            "description": "",
+            "type": "livelabs",
+            "filename": "../../shape-the-order/shape-the-order.md"
+        },
+        {
+            "title": "Lab 2: Can the agent change the items on an order?",
+            "description": "",
+            "type": "livelabs",
+            "filename": "../../change-the-order/change-the-order.md"
+        },
+        {
+            "title": "Lab 3: Can the catalog change without breaking the agent?",
+            "description": "",
+            "type": "livelabs",
+            "filename": "../../evolve-the-order/evolve-the-order.md"
+        },
+        {
+            "title": "Need Help?",
+            "description": "Template to link to Need Help lab at the end of workshop.",
+            "filename": "https://raw.githubusercontent.com/oracle-livelabs/common/main/labs/need-help/need-help-freetier.md"
+        }
+    ]
+}
