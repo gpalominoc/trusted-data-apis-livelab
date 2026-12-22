@@ -9,60 +9,71 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 ### Objectives
 
 - Open or create a nonproduction Autonomous AI Database running Oracle AI Database 26ai.
-- Open the SQL worksheet in Database Actions and verify your account and database version.
+- Run a query in Database Actions to confirm the schema you will use for the labs.
 
 ### Prerequisites
 
 - Access to an OCI tenancy and a compartment where you can use or create an Autonomous AI Database.
-- A web browser and a database account that can use Database Actions and create tables, views, and directives. If you provision a database for the workshop, use the `ADMIN` account from database creation.
+- A web browser for the OCI Console and Database Actions.
 
-## Task 1: Open or create your Autonomous AI Database
+## Task 1: Sign in to OCI and choose your workshop database
 
-1. Sign in to [Oracle Cloud Infrastructure](https://cloud.oracle.com/) and select your region. Open the navigation menu, choose **Oracle AI Database**, then choose **Autonomous AI Database**.
+1. Sign in to the [OCI Console](https://cloud.oracle.com/). To reuse a database, select its region. To create an Always Free database, select the home region for your tenancy.
+
+2. Open the navigation menu, choose **Oracle AI Database**, then choose **Autonomous AI Database**.
 
     ![OCI navigation menu with Autonomous AI Database highlighted](images/navigate-to-autonomous-ai-database.png)
 
-2. Select the compartment where you plan to work. If you already have a nonproduction Autonomous AI Database running **26ai**, open it and check that its state is **Available**. Then continue to Task 2.
+3. Select the compartment where you plan to work. If you already have a nonproduction Autonomous AI Database running **26ai**, open it and confirm its lifecycle state is **Available**.
 
-3. To create a database, select **Create Autonomous AI Database**. Enter a display name and database name. Choose **Transaction Processing** for the workload and **26ai** for the database version.
+4. We recommend `ADMIN` for the workshop. For another schema, enable **Web Access** for its user in Database Actions. The user needs `CREATE SESSION`, `CREATE TABLE`, `CREATE VIEW`, and `CREATE NOTIFICATION DIRECTIVE`. Set a quota on the `DATA` tablespace. A 2 GB quota was sufficient in the workshop test. See [Create and Manage Users on Autonomous AI Database](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/manage-users-create.html).
 
-    To create an **Always Free** database, select that option in your tenancy’s home region. If you use a paid instance, review the cost and limits before creating it.
+5. If your database is ready, go to Task 3. To provision a workshop database, continue to Task 2.
+
+## Task 2: Create your Autonomous AI Database
+
+1. On the **Autonomous AI Database** page, select **Create Autonomous AI Database**. Confirm the **Compartment** for the new database.
+
+2. Under **Basic information**, enter a **Display name**, such as `Trusted Data APIs Workshop`. Enter a unique **Database name**, such as `TrustedDataAPIs`, using only letters and numbers.
+
+    ![Creation form showing where to enter the display name and database name](images/enter-database-names.jpg)
+
+3. Under **Workload type**, select **Transaction Processing**.
+
+4. Under **Database configuration**, select **Always Free** if available. An Always Free instance is sufficient for the workshop. In **Choose database version**, select **26ai**.
 
     ![Database configuration showing the Always Free toggle and 26ai as the database version](images/select-database-version.jpg)
 
-4. Set the database password for `ADMIN`. Choose network access that lets your browser reach Database Actions under your tenancy’s network rules. Then create the database and wait for **Available**.
+    For a paid database, keep **Always Free** off and select **26ai**. Review the compute, storage, and estimated cost before creating the instance.
+
+5. Under **Administrator credentials creation**, set and confirm the password for `ADMIN`. Save it securely. You will use this database password when signing in to Database Actions as `ADMIN`.
+
+    ![Administrator credentials form showing the ADMIN username and the two password fields](images/set-admin-credentials.jpg)
+
+6. Under **Choose network access**, select **Secure access from everywhere** if your tenancy permits public access. The workshop uses Database Actions and requires no custom access control list (ACL). If your tenancy requires restricted access, choose an approved network option. Check that your browser can reach Database Actions from that network.
+
+7. Review your selections and select **Create Autonomous AI Database**. Wait for the lifecycle state to change from **Provisioning** to **Available**, then keep the database details page open.
 
     For setup choices, see [Provision an Autonomous AI Database Instance](https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/autonomous-provision.html).
 
-## Task 2: Open the Database Actions SQL worksheet
+## Task 3: Open the Database Actions SQL worksheet
 
-1. On the database details page, choose **Database Actions**, then **SQL**. If prompted, sign in with the database account you will use for the labs.
+1. On the database details page, choose **Database Actions**, then **SQL**. If prompted, sign in with your database username and password.
 
     ![Database details page with the SQL option under Database Actions](images/open-database-actions-sql.jpg)
 
-2. Paste the following queries into the worksheet and select **Run Script** (F5). Check the **Script Output** pane for your database user and Oracle AI Database 26ai.
+    For another schema, open the Database Actions URL from your administrator. Sign in and select **SQL**.
+
+2. Paste the following query into the worksheet and select **Run Script** (F5). In **Script Output**, confirm that `CURRENT_SCHEMA` shows the schema you plan to use for all three labs, such as `ADMIN`.
 
     ```sql
     <copy>
-    SELECT USER AS connected_user FROM dual;
-    SELECT banner_full FROM v$version;
+    SELECT SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') AS current_schema
+    FROM dual;
     </copy>
     ```
 
-3. If you are reusing an account, check whether it already has any of the workshop objects. An empty result means you can use the names in the labs. If you see a match, use another existing account or a nonproduction database where those names are available.
-
-    ```sql
-    <copy>
-    SELECT object_name, object_type
-    FROM user_objects
-    WHERE object_name IN ('ORDERS', 'ORDER_LINES', 'PRODUCTS',
-                          'PURCHASE_DETAIL_DV', 'PURCHASE_ORDER_DV',
-                          'PRODUCT_TRANSLATIONS', 'ORDER_EVENTS', 'ORDER_CHANGES_V')
-    ORDER BY object_name;
-    </copy>
-    ```
-
-4. Keep the worksheet open for Lab 1. For each lab step, replace the worksheet contents with the SQL block for that step. Use **Run Script** for the blocks and read the results in **Script Output** or **DBMS Output**.
+3. Keep the worksheet open for Lab 1. For each lab step, replace the worksheet contents with the SQL block for that step. Use **Run Script** for the blocks and read the results in **Script Output** or **DBMS Output**.
 
 ## Learn More
 
