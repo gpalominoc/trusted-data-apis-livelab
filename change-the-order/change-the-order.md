@@ -4,19 +4,19 @@
 
 “Can you add a desk lamp to my order?”
 
-The agent can read order 23781. Now Acme wants to change what is in it. Give the agent a way to add and remove lines and adjust the quantity on an existing line. Then follow those changes to customer service and fulfillment.
+The agent can read order 23781. Now Acme wants to change what is in it. Duality Views are read-only by default. To let the agent make changes, you choose which tables and fields the view can write. Acme wants the agent to add and remove items and adjust quantities. The agreed price on an existing line should stay fixed.
 
 Estimated Time: 25 minutes
 
 ### Objectives
 
-- Add and remove line items, and update quantity while protecting the agreed price on existing lines.
+- Enable item inserts and deletes and allow updates to quantity on existing lines.
 - Enforce the relational quantity rule and the order-status rule.
 - Read committed changes for fulfillment and reject an update based on a stale version.
 
 ## Task 1: Try the change through the read-only view
 
-1. In the Database Actions SQL worksheet, ask to change Acme’s quantity before adding any write annotation. Expect `ORA-42690` because the view is read-only.
+1. In the Database Actions SQL worksheet, ask the agent to change Acme’s quantity. The view from Lab 1 uses the default `NOINSERT`, `NODELETE`, and `NOUPDATE` annotations. Expect `ORA-42690`.
 
     ```sql
     <copy>
@@ -26,11 +26,11 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-    You can see the quantity in the document. The view needs an explicit write annotation before it can change the underlying row.
+    The document includes the quantity. To make that field editable, add `WITH UPDATE` to its mapping in the view.
 
 ## Task 2: Decide which item changes the view allows
 
-1. Replace the agent view. `WITH INSERT DELETE` on `ORDER_LINES` lets the agent add and remove lines inside the order. `WITH UPDATE` opens the quantity field on existing lines. The root order and catalog stay read-only. A hidden line calculation feeds the order total.
+1. Replace the agent view. Put `WITH INSERT DELETE` on `ORDER_LINES` so the agent can add and remove items on an existing order. Put `WITH UPDATE` on the `quantity` field so the agent can adjust it on an existing item. A hidden line calculation feeds the order total.
 
     ```sql
     <copy>
@@ -75,7 +75,7 @@ Estimated Time: 25 minutes
 
     You should see two chairs and a total of 300. The intermediate `lineTotal` stays hidden.
 
-3. Try changing the agreed price to the catalog price. The view should reject it with `ORA-40940`.
+3. Try changing the agreed price to the catalog price. `unitPrice` still uses the `NOUPDATE` default, so the view should reject the change with `ORA-40940`.
 
     ```sql
     <copy>
@@ -141,7 +141,7 @@ Estimated Time: 25 minutes
 
 ## Task 5: Make the changes Acme asks for
 
-1. Add one desk lamp at the agreed $55 price for this example. `APPEND` adds a new object to `items`. The view inserts the corresponding order line and reads the product name from the catalog.
+1. Add one desk lamp at the agreed $55 price for this example. `APPEND` adds a new object to `items`. The `INSERT` annotation lets the view create the line with its initial price. The view reads the product name from the catalog.
 
     ```sql
     <copy>
@@ -161,7 +161,7 @@ Estimated Time: 25 minutes
 
     The order should show two chairs and one lamp for **$355**. A deployed service would supply the agreed price for the new line.
 
-2. Acme calls back. “Take the lamp off the order. We need another chair instead.” Remove line 5 by its ID. The view deletes the line and the order returns to **$300**.
+2. Acme calls back. “Take the lamp off the order. We need another chair instead.” Remove line 5 by its ID. The `DELETE` annotation lets the view remove that line. The order returns to **$300**.
 
     ```sql
     <copy>
@@ -175,7 +175,7 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-3. Change the quantity on the remaining chair line from two to three. Database Actions commits the update when the run succeeds.
+3. Change the quantity on the remaining chair line from two to three. This time, the `WITH UPDATE` annotation on `quantity` lets the change through. Database Actions commits the update when the run succeeds.
 
     ```sql
     <copy>
@@ -186,7 +186,9 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-    The update should affect one order. In a deployed application, a quantity operation could carry the order ID, line ID, and quantity shown below. The service needs privileges on the agent view. The view’s write rules apply once the request reaches it.
+    The update should affect one order. All three edits use SQL `UPDATE` because each one changes the existing order document. The service needs `UPDATE` privilege on the view. The view annotations determine whether the resulting item insert, delete, or quantity change can go through.
+
+    In a deployed application, a quantity operation could carry the order ID, line ID, and quantity shown below.
 
     ```http
     PUT /orders/23781/items/1/quantity
@@ -317,6 +319,7 @@ Estimated Time: 25 minutes
 
 ## Learn More
 
+* [Controlling writes with Duality View annotations](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/annotations-no-update-no-insert-no-delete-allow-disallow-updating-operations.html)
 * [Creating notification directives](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/creating-notification-directives.html)
 * [Using optimistic concurrency control with Duality Views](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/using-optimistic-concurrency-control-duality-views.html)
 

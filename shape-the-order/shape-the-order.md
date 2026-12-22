@@ -14,7 +14,7 @@ Estimated Time: 20 minutes
 
 - Create and populate a relational schema for orders, order lines, and products.
 - Build a customer service document with a relational join, then put that mapping in a Duality View.
-- Create a second view for a purchasing agent and verify the fields each client receives.
+- Create a second view for a purchasing agent and see how a view can limit which fields each client reads.
 
 ## Task 1: Build the data behind the order
 
@@ -108,6 +108,8 @@ Estimated Time: 20 minutes
 
     The query tells support that Acme’s submitted order has two office chairs going to Redwood City. Now imagine the chat assistant and the order history page both need that answer. Where should the joins and the JSON shape live?
 
+    There’s also an access question. Running the join directly requires access to all three tables. Support needs the shipping city and items, while the order table also holds a note about Acme’s credit review. How can support get just the fields it needs?
+
 ## Task 3: Give customer service a reusable order document
 
 1. Define the order once as a JSON Relational Duality View. The outer query identifies the order. The nested query follows its lines, and the product lookup supplies the display name.
@@ -148,7 +150,9 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
-    Acme’s document should show the same customer, city, and chair line as the first query. The draft order should contain the desk and lamp in its item array. Each caller now asks for an order document with a filter on its ID.
+    Acme’s document should show the same customer, city, and chair line as the first query. The draft order should contain the desk and lamp in its item array. Each caller now asks for an order document by ID. The view handles the joins and assembles the JSON.
+
+    In an application, grant the support account read access to `purchase_detail_dv`. The view owner supplies access to the underlying tables, so the support account needs no grants on those tables. The fields you map into the view determine what support can read through it.
 
 ## Task 4: Give the purchasing agent a different view of the same order
 
@@ -193,9 +197,13 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
-    Both views describe two chairs on line 1. The support response includes the shipping city. The agent response includes the agreed price of $150. The catalog’s $175 list price and the internal note stay outside both documents.
+    Both views describe two chairs on line 1. The support response includes the shipping city. The agent response includes the agreed price of $150. The catalog’s $175 list price and the internal note stay outside both documents. You can give each account access to its own view over the same data.
 
     The agent can answer the price question. Now the customer wants it to make the change.
+
+## Learn More
+
+* [Database privileges for Duality Views](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/database-privileges-needed-duality-view-updating-operations.html)
 
 ## Acknowledgements
 
