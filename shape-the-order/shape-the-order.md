@@ -47,6 +47,14 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
+    **Result**
+
+    ```text
+    Table ORDERS created.
+    Table PRODUCTS created.
+    Table ORDER_LINES created.
+    ```
+
 2. Populate the order book. Acme’s submitted order has two chairs. The draft order has two different products, and the shipped order gives you an example of a closed order.
 
     ```sql
@@ -74,6 +82,14 @@ Estimated Time: 20 minutes
     SELECT 1 FROM dual;
 
     </copy>
+    ```
+
+    **Result**
+
+    ```text
+    3 rows inserted.
+    3 rows inserted.
+    4 rows inserted.
     ```
 
 ## Task 2: Answer customer service with a SQL query
@@ -104,6 +120,25 @@ Estimated Time: 20 minutes
     WHERE o.order_id = 23781
     GROUP BY o.order_id, o.status, o.customer_name, o.ship_city;
     </copy>
+    ```
+
+    **Result**
+
+    ```json
+    {
+      "_id" : 23781,
+      "status" : "SUBMITTED",
+      "customerName" : "Acme Corporation",
+      "shippingCity" : "Redwood City",
+      "items" :
+      [
+        {
+          "_id" : 1,
+          "productName" : "Office Chair",
+          "quantity" : 2
+        }
+      ]
+    }
     ```
 
     The query tells support that Acme’s submitted order has two office chairs going to Redwood City. Now imagine the chat assistant and the order history page both need that answer. Where should the joins and the JSON shape live?
@@ -140,15 +175,75 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
-2. Retrieve Acme’s order through the view. Then use the same query for the draft order.
+    **Result**
+
+    ```text
+    View PURCHASE_DETAIL_DV created.
+    ```
+
+2. Retrieve Acme’s order and the draft order together. Filter the view by both order IDs.
 
     ```sql
     <copy>
     SELECT JSON_SERIALIZE(d.data PRETTY) AS order_answer
     FROM purchase_detail_dv d
-    WHERE d.data."_id".number() IN (23781, 23782);
+    WHERE d.data."_id".number() IN (23781, 23782)
+    ORDER BY d.data."_id".number();
     </copy>
     ```
+
+    **Result**
+
+    ```json
+    {
+      "_id" : 23781,
+      "_metadata" :
+      {
+        "etag" : "A06512485DCB17253D97941985F25622",
+        "asof" : "00002ED6BAB5048B"
+      },
+      "status" : "SUBMITTED",
+      "customerName" : "Acme Corporation",
+      "shippingCity" : "Redwood City",
+      "items" :
+      [
+        {
+          "_id" : 1,
+          "quantity" : 2,
+          "productName" : "Office Chair"
+        }
+      ]
+    }
+    ```
+
+    ```json
+    {
+      "_id" : 23782,
+      "_metadata" :
+      {
+        "etag" : "39E31E9DB3B64898806C2250B0B3DB7B",
+        "asof" : "00002ED6BAB5048B"
+      },
+      "status" : "DRAFT",
+      "customerName" : "Juniper Studio",
+      "shippingCity" : "Oakland",
+      "items" :
+      [
+        {
+          "_id" : 2,
+          "quantity" : 1,
+          "productName" : "Standing Desk"
+        },
+        {
+          "_id" : 3,
+          "quantity" : 2,
+          "productName" : "Desk Lamp"
+        }
+      ]
+    }
+    ```
+
+    The database generates `_metadata`. Your run can show different metadata values for the same order fields.
 
     Acme’s document should show the same customer, city, and chair line as the first query. The draft order should contain the desk and lamp in its item array. Each caller now asks for an order document by ID. The view handles the joins and assembles the JSON.
 
@@ -160,7 +255,7 @@ The rep confirms that Acme’s two chairs are headed to Redwood City. Before the
 
 The rep opens the supplier’s AI purchasing agent, a tool the support team uses to look up pricing on existing orders. The rep gives it order 23781 and asks what one more chair would cost at Acme’s agreed price.
 
-1. The support view gave the rep the shipping city and the items on the order. For this question, the agent needs the product ID, quantity, and agreed unit price. Build a second Duality View that gives the agent those fields from the same order. Keep the view read-only for now.
+1. The support view gave the rep the shipping city and the items on the order. For this question, the agent needs the product ID, quantity, and agreed unit price. Build a second Duality View that gives the agent those fields from the same order.
 
     ```sql
     <copy>
@@ -191,6 +286,12 @@ The rep opens the supplier’s AI purchasing agent, a tool the support team uses
     </copy>
     ```
 
+    **Result**
+
+    ```text
+    View PURCHASE_ORDER_DV created.
+    ```
+
 2. Read order 23781 through the agent view. Compare it with the service response.
 
     ```sql
@@ -199,6 +300,31 @@ The rep opens the supplier’s AI purchasing agent, a tool the support team uses
     FROM purchase_order_dv d
     WHERE d.data."_id".number() = 23781;
     </copy>
+    ```
+
+    **Result**
+
+    ```json
+    {
+      "_id" : 23781,
+      "_metadata" :
+      {
+        "etag" : "1B28F00A46A31B8F02920ED0947F7DE6",
+        "asof" : "00002ED6BAB52769"
+      },
+      "status" : "SUBMITTED",
+      "createdAt" : "2026-11-12T00:00:00",
+      "items" :
+      [
+        {
+          "_id" : 1,
+          "quantity" : 2,
+          "unitPrice" : 150,
+          "productId" : "OFFICE-CHAIR",
+          "productName" : "Office Chair"
+        }
+      ]
+    }
     ```
 
     Both views describe two chairs on line 1. The support response includes the shipping city. The agent response includes the agreed price of $150. The catalog’s $175 list price and the internal note stay outside both documents. You can give each account access to its own view over the same data.

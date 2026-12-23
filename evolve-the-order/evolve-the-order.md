@@ -31,13 +31,17 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-    Expect `Office Chair` for `PRODUCT_NAME`, `3` for `QUANTITY`, `150` for `UNIT_PRICE`, and `450` for `TOTAL`.
+    **Result**
+
+    | PRODUCT_NAME | QUANTITY | UNIT_PRICE | TOTAL |
+    | --- | --- | --- | --- |
+    | Office Chair | 3 | 150 | 450 |
 
     Customer service still gets names from `PRODUCTS.PRODUCT_NAME`. Move the agent’s lookup first so support can keep using its existing view during the rollout.
 
 ## Task 2: Move the agent's product-name lookup
 
-1. Create a translation table keyed by product ID and language code. This lets the English and Spanish names share the same catalog product. Copy the existing names into English rows before switching the view, then add the Spanish name for the chair.
+1. Create a translation table keyed by product ID and language code. Copy the existing names into English rows, then add the Spanish name for the chair. Query the chair to see both names under the same product ID.
 
     ```sql
     <copy>
@@ -53,8 +57,26 @@ Estimated Time: 15 minutes
 
     INSERT INTO product_translations (product_id, language_code, product_name)
     VALUES ('OFFICE-CHAIR', 'es', 'Silla de oficina');
+
+    SELECT product_id, language_code, product_name
+    FROM product_translations
+    WHERE product_id = 'OFFICE-CHAIR'
+    ORDER BY language_code;
     </copy>
     ```
+
+    **Result**
+
+    ```text
+    Table PRODUCT_TRANSLATIONS created.
+    3 rows inserted.
+    1 row inserted.
+    ```
+
+    | PRODUCT_ID | LANGUAGE_CODE | PRODUCT_NAME |
+    | --- | --- | --- |
+    | OFFICE-CHAIR | en | Office Chair |
+    | OFFICE-CHAIR | es | Silla de oficina |
 
 2. Replace the agent view. The product ID still comes from `PRODUCTS`. The name now comes from the English row in `PRODUCT_TRANSLATIONS`. Follow the two nested `UNNEST` clauses to see how both values land in the same item.
 
@@ -98,6 +120,12 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
+    **Result**
+
+    ```text
+    View PURCHASE_ORDER_DV created.
+    ```
+
     The translation becomes a mapped part of the Duality View. The composite key identifies the translation row. `HIDDEN` keeps its key fields out of the document, and `UNNEST` keeps `productName` at the existing path.
 
     During this stage, the original column still serves the customer service view and any legacy readers.
@@ -112,6 +140,12 @@ Estimated Time: 15 minutes
     NOVALIDATE ENABLE
     USING JSON_VALUE(old.data, '$.status') IN ('DRAFT', 'SUBMITTED');
     </copy>
+    ```
+
+    **Result**
+
+    ```text
+    Directive ALLOW_ORDER_EDITS created.
     ```
 
 ## Task 3: Read the order through the same contract
@@ -129,24 +163,23 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-    Compare the two runs. Both should return the same row.
+    **Result**
 
-    | `PRODUCT_NAME` | `QUANTITY` | `UNIT_PRICE` | `TOTAL` |
-    | --- | ---: | ---: | ---: |
+    | PRODUCT_NAME | QUANTITY | UNIT_PRICE | TOTAL |
+    | --- | --- | --- | --- |
     | Office Chair | 3 | 150 | 450 |
 
-    The agent still finds all four values at the JSON paths it already uses. Its `productName` now comes from the English translation row.
+    Compare the result with Task 1. The agent still finds all four values at the JSON paths it already uses. Its `productName` now comes from the English translation row.
 
 2. Confirm where the name comes from. Use **Run Script** for the whole block. It temporarily changes the English translation, reads both names, and rolls back in the same worksheet run.
 
     ```sql
     <copy>
+    SET SERVEROUTPUT ON
     DECLARE
       agent_name   VARCHAR2(100);
       support_name VARCHAR2(100);
     BEGIN
-      DBMS_OUTPUT.ENABLE;
-
       UPDATE product_translations
       SET product_name = 'Office Chair (translation)'
       WHERE product_id = 'OFFICE-CHAIR' AND language_code = 'en';
@@ -167,7 +200,15 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-    The agent should briefly see Office Chair (translation), while support still sees Office Chair. The agent kept its field name and path even though its view now reads a different table.
+    **Result**
+
+    ```text
+    Agent: Office Chair (translation)
+    Customer service: Office Chair
+    PL/SQL procedure successfully completed.
+    ```
+
+    The agent reads the changed name through the existing JSON path. Support keeps using the original catalog name.
 
 ## Task 4: Check that the old rules still apply
 
@@ -175,13 +216,12 @@ Estimated Time: 15 minutes
 
     ```sql
     <copy>
+    SET SERVEROUTPUT ON
     DECLARE
       lamp_item    JSON;
       added_total  NUMBER;
       undone_total NUMBER;
     BEGIN
-      DBMS_OUTPUT.ENABLE;
-
       SELECT JSON_OBJECT('_id' VALUE 5,
                          'productId' VALUE t.product_id,
                          'productName' VALUE t.product_name,
@@ -219,17 +259,24 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
+    **Result**
+
+    ```text
+    With the lamp: 505
+    After removing the lamp: 450
+    PL/SQL procedure successfully completed.
+    ```
+
     The output should show **$505** with the lamp and **$450** after removal. The two key fields help resolve the translation row during the insert. They stay hidden in the document the agent reads.
 
 2. Check that the agent can still change a quantity on the submitted order. Use **Run Script** to try four chairs, read the total, and roll back in one worksheet run.
 
     ```sql
     <copy>
+    SET SERVEROUTPUT ON
     DECLARE
       order_total NUMBER;
     BEGIN
-      DBMS_OUTPUT.ENABLE;
-
       UPDATE purchase_order_dv d
       SET data = JSON_TRANSFORM(data, SET '$.items[0].quantity' = 4)
       WHERE d.data."_id".number() = 23781;
@@ -246,7 +293,14 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-    The test write should show 600. The rollback returns the committed order to three chairs at $450.
+    **Result**
+
+    ```text
+    Total for four chairs: 600
+    PL/SQL procedure successfully completed.
+    ```
+
+    The rollback leaves the committed order at three chairs for $450.
 
 3. Repeat the same kind of request for the shipped order. The directive should still reject the edit with `ORA-43591`.
 
@@ -257,6 +311,10 @@ Estimated Time: 15 minutes
     WHERE d.data."_id".number() = 23783;
     </copy>
     ```
+
+    **Result**
+
+    Oracle returned `ORA-43591` for the `ALLOW_ORDER_EDITS` directive.
 
     The customer asked for one more chair. The agent worked with an order. The database checked the change, and fulfillment saw what to pack. When the catalog gained another language, the same order document still served the agent.
 
