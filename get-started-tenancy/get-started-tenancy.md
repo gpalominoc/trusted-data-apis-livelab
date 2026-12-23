@@ -20,13 +20,17 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 
 1. Sign in to the [OCI Console](https://cloud.oracle.com/). To reuse a database, select its region. To create an Always Free database, select the home region for your tenancy.
 
+    To create a database, your OCI account needs permission to provision an Autonomous AI Database in the target compartment. See [OCI IAM policies for Autonomous AI Database](https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/autonomous-database-iam-policies.html). If you already have a Database Actions URL and login for a 26ai database, go to Task 3.
+
 2. Open the navigation menu, choose **Oracle AI Database**, then choose **Autonomous AI Database**.
 
     ![OCI navigation menu with Autonomous AI Database highlighted](images/navigate-to-autonomous-ai-database.png)
 
 3. Select the compartment where you plan to work. If you already have a nonproduction Autonomous AI Database running **26ai**, open it and confirm its lifecycle state is **Available**.
 
-4. We recommend `ADMIN` for the workshop. For another schema, enable **Web Access** for its user in Database Actions. The user needs `CREATE SESSION`, `CREATE TABLE`, `CREATE VIEW`, and `CREATE NOTIFICATION DIRECTIVE`. Set a quota on the `DATA` tablespace. A 2 GB quota was sufficient in the workshop test. See [Create and Manage Users on Autonomous AI Database](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/manage-users-create.html).
+4. On a new database dedicated to the workshop, use `ADMIN`. When reusing a database, we recommend a clean schema for the workshop objects.
+
+    Ask `ADMIN` to enable **Web Access** for the schema user in Database Actions. `ADMIN` grants `CREATE SESSION`, `CREATE TABLE`, `CREATE VIEW`, and `CREATE NOTIFICATION DIRECTIVE`. `ADMIN` also sets `DATA` as the default tablespace and assigns the quota there. We recommend an unlimited quota on `DATA` where permitted. A 2 GB quota should be sufficient for a schema that holds only workshop objects. See [Create and Manage Users on Autonomous AI Database](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/manage-users-create.html).
 
 5. If your database is ready, go to Task 3. To provision a workshop database, continue to Task 2.
 
@@ -54,7 +58,9 @@ Estimated Time: 15 minutes, plus database provisioning time if you create an ins
 
     ![Administrator credentials form showing the ADMIN username and two empty password fields](images/set-atp-admin-credentials.jpg)
 
-6. Under **Network access**, select **Secure access from everywhere** if your tenancy permits public access. The workshop uses Database Actions and requires no custom access control list (ACL). If your tenancy requires restricted access, choose an approved network option. Check that your browser can reach Database Actions from that network.
+6. A new **Always Free** instance is the simplest setup when available and your tenancy permits public access. For that setup, select **Secure access from everywhere** under **Network access**. The workshop uses Database Actions and requires no custom access control list (ACL).
+
+    If your tenancy requires restricted access, use an approved network option. Check that your browser can reach Database Actions from an allowed network.
 
     ![Secure access from everywhere selected under Network access](images/choose-atp-network.jpg)
 
