@@ -4,7 +4,7 @@
 
 Fulfillment knows to pack Acme’s third chair. Now the supplier is preparing a Spanish-language storefront. The catalog team wants to list the same chair as “Silla de oficina” for Spanish-speaking buyers.
 
-`PRODUCTS` stores one name per product. Overwriting “Office Chair” would change what the English storefront and existing order readers see. The catalog needs to store both names for the same product ID. The purchasing agent still expects the English name at `items[0].productName` on order 23781.
+`PRODUCTS` stores one name per product. Overwriting “Office Chair” would change what the English storefront and existing order readers see. The catalog needs to store both names for the same product ID. The order assistant still expects the English name at `items[0].productName` on order 23781.
 
 Estimated Time: 15 minutes
 

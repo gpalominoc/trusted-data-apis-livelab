@@ -4,7 +4,7 @@
 
 “Can you add a desk lamp to my order?”
 
-Acme is still on the call. The support rep turns back to the purchasing agent, which can already read order 23781. Duality Views are read-only by default. To let the agent make changes, you choose which tables and fields the view can write. Acme wants to add and remove items and adjust quantities. The agreed price on an existing line should stay fixed.
+Acme’s buyer is still chatting with the supplier’s online order assistant. The assistant can already read order 23781. Duality Views are read-only by default. To let the agent make changes, you choose which tables and fields the view can write. Acme wants to add and remove items and adjust quantities. The agreed price on an existing line should stay fixed.
 
 Estimated Time: 25 minutes
 
@@ -125,7 +125,9 @@ Estimated Time: 25 minutes
 
 ## Task 3: Keep shipped orders closed
 
-1. Add the order-status directive. `old.data` gives the directive the stored status before applying the write. The directive allows updates to draft and submitted orders.
+A validation directive is a database rule attached to a Duality View. Here, Oracle checks the rule before applying an update to the order document. The rule reads the order’s current status from `old.data`. It allows the edit only while the order is `DRAFT` or `SUBMITTED`.
+
+1. Create the validation directive on `purchase_order_dv`.
 
     ```sql
     <copy>
@@ -472,6 +474,7 @@ Estimated Time: 25 minutes
 ## Learn More
 
 * [Controlling writes with Duality View annotations](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/annotations-no-update-no-insert-no-delete-allow-disallow-updating-operations.html)
+* [Creating validation directives](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/creating-validation-directives.html)
 * [Creating notification directives](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/creating-notification-directives.html)
 * [Using optimistic concurrency control with Duality Views](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/using-optimistic-concurrency-control-duality-views.html)
 
