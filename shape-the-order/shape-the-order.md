@@ -2,11 +2,11 @@
 
 ## Introduction
 
-Acme Corporation is furnishing a new office. Its buyer has ordered two office chairs and calls the supplier about purchase order 23781.
+Acme Corporation is furnishing a new office. Its buyer calls the supplier about purchase order 23781. “Where are my chairs going, and what else is on that order?”
 
-“Where are my chairs going, and what else is on that order?”
+The support rep needs the shipping city and the list of items. When a buyer asks about pricing, the rep can also use the supplier’s AI purchasing agent to look up the price agreed to on the order.
 
-The support rep needs the shipping city and the list of items. Build the tables behind the order, answer the buyer with SQL, then turn that answer into a reusable order document.
+Start by building the data the rep needs to answer the shipping question. When Acme’s buyer asks about the cost of another chair, you’ll give the agent a view of the same order.
 
 Estimated Time: 20 minutes
 
@@ -156,11 +156,11 @@ Estimated Time: 20 minutes
 
 ## Task 4: Answer Acme’s follow-up about price
 
-Acme’s buyer has a follow-up. “If we add one more chair, what will it cost at the price we agreed to?”
+The rep confirms that Acme’s two chairs are headed to Redwood City. Before they hang up, the buyer asks, “If we add one more chair, what will it cost at the price we agreed to?”
 
-The supplier uses an AI purchasing agent to answer buyers’ questions about existing orders. The support document already shows the chair and its quantity. To answer this question, the agent also needs the product ID and the agreed unit price on the order line.
+The rep opens the supplier’s AI purchasing agent, a tool the support team uses to look up pricing on existing orders. The rep gives it order 23781 and asks what one more chair would cost at Acme’s agreed price.
 
-1. Build a second Duality View over the same rows. Give the agent the item details it needs to answer the price question. Keep the view read-only for now.
+1. The support view gave the rep the shipping city and the items on the order. For this question, the agent needs the product ID, quantity, and agreed unit price. Build a second Duality View that gives the agent those fields from the same order. Keep the view read-only for now.
 
     ```sql
     <copy>
@@ -203,7 +203,7 @@ The supplier uses an AI purchasing agent to answer buyers’ questions about exi
 
     Both views describe two chairs on line 1. The support response includes the shipping city. The agent response includes the agreed price of $150. The catalog’s $175 list price and the internal note stay outside both documents. You can give each account access to its own view over the same data.
 
-    The agent can answer the price question. Now the customer wants it to make the change.
+    The rep tells Acme that one more chair would cost $150. The buyer has another request. Can the rep use the agent to change what’s on the order?
 
 ## Learn More
 
