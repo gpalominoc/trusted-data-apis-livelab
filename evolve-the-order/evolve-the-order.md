@@ -67,12 +67,6 @@ Estimated Time: 15 minutes
 
     **Result**
 
-    ```text
-    Table PRODUCT_TRANSLATIONS created.
-    3 rows inserted.
-    1 row inserted.
-    ```
-
     | PRODUCT_ID | LANGUAGE_CODE | PRODUCT_NAME |
     | --- | --- | --- |
     | OFFICE-CHAIR | en | Office Chair |
@@ -120,12 +114,6 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-    **Result**
-
-    ```text
-    View PURCHASE_ORDER_DV created.
-    ```
-
     The translation becomes a mapped part of the Duality View. The composite key identifies the translation row. `HIDDEN` keeps its key fields out of the document, and `UNNEST` keeps `productName` at the existing path.
 
     During this stage, the original column still serves the customer service view and any legacy readers.
@@ -140,12 +128,6 @@ Estimated Time: 15 minutes
     NOVALIDATE ENABLE
     USING JSON_VALUE(old.data, '$.status') IN ('DRAFT', 'SUBMITTED');
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    Directive ALLOW_ORDER_EDITS created.
     ```
 
 ## Task 3: Read the order through the same contract
@@ -205,7 +187,6 @@ Estimated Time: 15 minutes
     ```text
     Agent: Office Chair (translation)
     Customer service: Office Chair
-    PL/SQL procedure successfully completed.
     ```
 
     The agent reads the changed name through the existing JSON path. Support keeps using the original catalog name.
@@ -264,7 +245,6 @@ Estimated Time: 15 minutes
     ```text
     With the lamp: 505
     After removing the lamp: 450
-    PL/SQL procedure successfully completed.
     ```
 
     The output should show **$505** with the lamp and **$450** after removal. The two key fields help resolve the translation row during the insert. They stay hidden in the document the agent reads.
@@ -297,7 +277,6 @@ Estimated Time: 15 minutes
 
     ```text
     Total for four chairs: 600
-    PL/SQL procedure successfully completed.
     ```
 
     The rollback leaves the committed order at three chairs for $450.
@@ -311,10 +290,6 @@ Estimated Time: 15 minutes
     WHERE d.data."_id".number() = 23783;
     </copy>
     ```
-
-    **Result**
-
-    Oracle returned `ORA-43591` for the `ALLOW_ORDER_EDITS` directive.
 
     The customer asked for one more chair. The agent worked with an order. The database checked the change, and fulfillment saw what to pack. When the catalog gained another language, the same order document still served the agent.
 

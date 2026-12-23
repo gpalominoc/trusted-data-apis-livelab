@@ -26,13 +26,6 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-    **Result**
-
-    ```text
-    ORA-42690: Cannot update JSON Relational Duality View 'PURCHASE_ORDER_DV': View
-    is read-only.
-    ```
-
     The document includes the quantity. To make that field editable, add `WITH UPDATE` to its mapping in the view.
 
 ## Task 2: Decide which item changes the view allows
@@ -68,12 +61,6 @@ Estimated Time: 25 minutes
     }
     FROM orders o;
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    View PURCHASE_ORDER_DV created.
     ```
 
 2. Read the order before changing it. Note the starting quantity for the fulfillment comparison. Line 1 is the only line item and contains two chairs. It appears at array index 0.
@@ -124,15 +111,7 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-    **Result**
-
-    ```text
-    ORA-40940: Cannot update field 'unitPrice' corresponding to column 'UNIT_PRICE'
-    of table 'ORDER_LINES' in JSON Relational Duality View 'PURCHASE_ORDER_DV':
-    Missing UPDATE annotation or NOUPDATE annotation specified.
-    ```
-
-4. Try setting the quantity to zero. Quantity is writable, but the table constraint should reject zero with `ORA-02290` in the error stack.
+4. Try setting the quantity to zero. The table constraint rejects zero. Look for `ORA-42692` with `ORA-02290` in the error stack.
 
     ```sql
     <copy>
@@ -141,10 +120,6 @@ Estimated Time: 25 minutes
     WHERE d.data."_id".number() = 23781;
     </copy>
     ```
-
-    **Result**
-
-    Oracle returned `ORA-42692` with `ORA-02290` in the error stack for the order-line quantity check.
 
     The view decides *which field* can change. The table constraint checks *what value* the table can store. Next you need to decide *when* an order is still editable.
 
@@ -162,12 +137,6 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-    **Result**
-
-    ```text
-    Directive ALLOW_ORDER_EDITS created.
-    ```
-
 2. Ask to change the number of chairs on the shipped order from Lab 1. This time both the field and value are eligible. Expect the directive to reject the update with `ORA-43591` because order 23783 already shipped.
 
     ```sql
@@ -177,10 +146,6 @@ Estimated Time: 25 minutes
     WHERE d.data."_id".number() = 23783;
     </copy>
     ```
-
-    **Result**
-
-    Oracle returned `ORA-43591` for the `ALLOW_ORDER_EDITS` directive.
 
 ## Task 4: Set up the fulfillment change feed
 
@@ -196,12 +161,6 @@ Estimated Time: 25 minutes
           NOTIFICATION VIEW order_changes_v
     RETENTION 1 DAYS;
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    Directive PURCHASE_ORDER_CHANGES created.
     ```
 
     For the database setting, privilege, and storage requirements, see [Oracle’s guide to creating notification directives](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/creating-notification-directives.html).
@@ -227,10 +186,6 @@ Estimated Time: 25 minutes
     ```
 
     **Result**
-
-    ```text
-    1 row updated.
-    ```
 
     ```json
     {
@@ -281,10 +236,6 @@ Estimated Time: 25 minutes
 
     **Result**
 
-    ```text
-    1 row updated.
-    ```
-
     ```json
     {
       "_id" : 23781,
@@ -320,13 +271,7 @@ Estimated Time: 25 minutes
     </copy>
     ```
 
-    **Result**
-
-    ```text
-    1 row updated.
-    ```
-
-    The update should affect one order. All three edits use SQL `UPDATE` because each one changes the existing order document. The service needs `UPDATE` privilege on the view. The view annotations determine whether the resulting item insert, delete, or quantity change can go through.
+    All three edits use SQL `UPDATE` because each one changes the existing order document. The service needs `UPDATE` privilege on the view. The view annotations determine whether the resulting item insert, delete, or quantity change can go through.
 
     In a deployed application, a quantity operation could carry the order ID, line ID, and quantity shown below.
 
@@ -479,9 +424,7 @@ Estimated Time: 25 minutes
     **Result**
 
     ```text
-    The earlier version was rejected (ORA-42699).
     Quantity after the rejected request: 4
-    PL/SQL procedure successfully completed.
     ```
 
     Check the worksheet output for `ORA-42699` and a replay quantity of four. The website changed the count while the agent still had its earlier copy. The full-document write carries the ETag from that copy.
@@ -524,12 +467,6 @@ Estimated Time: 25 minutes
     <copy>
     DROP DIRECTIVE purchase_order_changes;
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    Directive PURCHASE_ORDER_CHANGES dropped.
     ```
 
 ## Learn More

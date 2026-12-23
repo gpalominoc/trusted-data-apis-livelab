@@ -47,14 +47,6 @@ Estimated Time: 20 minutes
     </copy>
     ```
 
-    **Result**
-
-    ```text
-    Table ORDERS created.
-    Table PRODUCTS created.
-    Table ORDER_LINES created.
-    ```
-
 2. Populate the order book. Acme’s submitted order has two chairs. The draft order has two different products, and the shipped order gives you an example of a closed order.
 
     ```sql
@@ -82,14 +74,6 @@ Estimated Time: 20 minutes
     SELECT 1 FROM dual;
 
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    3 rows inserted.
-    3 rows inserted.
-    4 rows inserted.
     ```
 
 ## Task 2: Answer customer service with a SQL query
@@ -173,12 +157,6 @@ Estimated Time: 20 minutes
     }
     FROM orders o;
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    View PURCHASE_DETAIL_DV created.
     ```
 
 2. Retrieve Acme’s order and the draft order together. Filter the view by both order IDs.
@@ -284,12 +262,6 @@ The rep opens the supplier’s AI purchasing agent, a tool the support team uses
     }
     FROM orders o;
     </copy>
-    ```
-
-    **Result**
-
-    ```text
-    View PURCHASE_ORDER_DV created.
     ```
 
 2. Read order 23781 through the agent view. Compare it with the service response.
