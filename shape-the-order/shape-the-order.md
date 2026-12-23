@@ -6,7 +6,7 @@ Acme Corporation is furnishing a new office. Its buyer has ordered two office ch
 
 “Where are my chairs going, and what else is on that order?”
 
-The support rep needs the shipping city and the list of items. The purchasing agent has a different job. It needs the product ID, quantity, and agreed price to answer questions about a line. Both work from the same order, but the details they need sit in different tables. Build the data, answer the buyer with SQL, then give each client an order document suited to its job.
+The support rep needs the shipping city and the list of items. Build the tables behind the order, answer the buyer with SQL, then turn that answer into a reusable order document.
 
 Estimated Time: 20 minutes
 
@@ -14,7 +14,7 @@ Estimated Time: 20 minutes
 
 - Create and populate a relational schema for orders, order lines, and products.
 - Build a customer service document with a relational join, then put that mapping in a Duality View.
-- Create a second view for a purchasing agent and see how a view can limit which fields each client reads.
+- Create a second view for pricing questions and see how a view can limit which fields each client reads.
 
 ## Task 1: Build the data behind the order
 
@@ -154,9 +154,13 @@ Estimated Time: 20 minutes
 
     In an application, grant the support account read access to `purchase_detail_dv`. The view owner supplies access to the underlying tables, so the support account needs no grants on those tables. The fields you map into the view determine what support can read through it.
 
-## Task 4: Give the purchasing agent a different view of the same order
+## Task 4: Answer Acme’s follow-up about price
 
-1. Acme now asks what a third chair would cost at the agreed price. The agent needs the product ID, quantity, and unit price. Build a second view over the same rows. Keep the agent view read-only while you establish what it should see.
+Acme’s buyer has a follow-up. “If we add one more chair, what will it cost at the price we agreed to?”
+
+The supplier uses an AI purchasing agent to answer buyers’ questions about existing orders. The support document already shows the chair and its quantity. To answer this question, the agent also needs the product ID and the agreed unit price on the order line.
+
+1. Build a second Duality View over the same rows. Give the agent the item details it needs to answer the price question. Keep the view read-only for now.
 
     ```sql
     <copy>
