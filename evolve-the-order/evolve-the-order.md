@@ -2,7 +2,9 @@
 
 ## Introduction
 
-Fulfillment has its third chair. Now a new market needs to see “Silla de oficina” in the catalog. Today there is room for one name on each product. The database team needs names in two languages. The purchasing agent still expects to find “Office Chair” in the same place on order 23781.
+Fulfillment knows to pack Acme’s third chair. Now the supplier is preparing a Spanish-language storefront. The catalog team wants to list the same chair as “Silla de oficina” for Spanish-speaking buyers.
+
+`PRODUCTS` stores one name per product. Overwriting “Office Chair” would change what the English storefront and existing order readers see. The catalog needs to store both names for the same product ID. The purchasing agent still expects the English name at `items[0].productName` on order 23781.
 
 Estimated Time: 15 minutes
 
@@ -10,12 +12,13 @@ Estimated Time: 15 minutes
 
 - Add and backfill a translation table.
 - Remap the existing `productName` field to the English translation.
-- Verify that the agent still reads the same order fields and that the name comes from the translation row.
+- Run the same agent query before and after the migration to verify the JSON field paths and values.
+- Confirm that the agent now gets the name from the translation row.
 - Test that the evolved view still accepts item edits and rejects a shipped-order edit.
 
 ## Task 1: Record what the agent sees today
 
-1. Run the read that the agent uses. Save the four values for comparison after the view changes.
+1. Run the agent’s order query in Database Actions before changing the catalog. It reads the product name, quantity, agreed unit price, and total from the JSON document. Keep the result for comparison in Task 3.
 
     ```sql
     <copy>
@@ -28,13 +31,13 @@ Estimated Time: 15 minutes
     </copy>
     ```
 
-    Expect Office Chair, 3, 150, and 450.
+    Expect `Office Chair` for `PRODUCT_NAME`, `3` for `QUANTITY`, `150` for `UNIT_PRICE`, and `450` for `TOTAL`.
 
-    The support query from Lab 1 reads `PRODUCTS.PRODUCT_NAME` directly. The agent reads `items[0].productName` from the order view. You’ll switch the agent’s data source first and keep the old column available to the support query.
+    Customer service still gets names from `PRODUCTS.PRODUCT_NAME`. Move the agent’s lookup first so support can keep using its existing view during the rollout.
 
 ## Task 2: Move the agent's product-name lookup
 
-1. Add one row per product and language. Backfill English before you switch the view, then add the Spanish name.
+1. Create a translation table keyed by product ID and language code. This lets the English and Spanish names share the same catalog product. Copy the existing names into English rows before switching the view, then add the Spanish name for the chair.
 
     ```sql
     <copy>
@@ -113,9 +116,28 @@ Estimated Time: 15 minutes
 
 ## Task 3: Read the order through the same contract
 
-1. Run the query from Task 1 again. Check that `items[0].productName` is still Office Chair and the quantity, unit price, and total still read 3, 150, and 450.
+1. Run the same agent query again. Use the same view, order ID, and JSON paths as in Task 1.
 
-2. Use **Run Script** for the whole block. It temporarily changes the English translation, reads both names, and rolls back in the same worksheet run.
+    ```sql
+    <copy>
+    SELECT JSON_VALUE(data, '$.items[0].productName') AS product_name,
+           JSON_VALUE(data, '$.items[0].quantity' RETURNING NUMBER) AS quantity,
+           JSON_VALUE(data, '$.items[0].unitPrice' RETURNING NUMBER) AS unit_price,
+           JSON_VALUE(data, '$.total' RETURNING NUMBER) AS total
+    FROM purchase_order_dv d
+    WHERE d.data."_id".number() = 23781;
+    </copy>
+    ```
+
+    Compare the two runs. Both should return the same row.
+
+    | `PRODUCT_NAME` | `QUANTITY` | `UNIT_PRICE` | `TOTAL` |
+    | --- | ---: | ---: | ---: |
+    | Office Chair | 3 | 150 | 450 |
+
+    The agent still finds all four values at the JSON paths it already uses. Its `productName` now comes from the English translation row.
+
+2. Confirm where the name comes from. Use **Run Script** for the whole block. It temporarily changes the English translation, reads both names, and rolls back in the same worksheet run.
 
     ```sql
     <copy>
